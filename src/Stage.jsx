@@ -56,6 +56,7 @@ export default function Stage({
   paletteIndex,
   live,
   muted,
+  blink,
   dropSignal,
   onStats,
   onChaosDelta,
@@ -67,6 +68,7 @@ export default function Stage({
     paletteIndex,
     live,
     muted,
+    blink,
     dropSignal,
   })
   const onStatsRef = useRef(onStats)
@@ -79,6 +81,7 @@ export default function Stage({
     api.current.paletteIndex = paletteIndex
     api.current.live = live
     api.current.muted = muted
+    api.current.blink = blink
     api.current.dropSignal = dropSignal
     onStatsRef.current = onStats
     onChaosRef.current = onChaosDelta
@@ -117,6 +120,8 @@ export default function Stage({
     let wasLive = false
     let appliedDrop = 0
     let mutedApplied = null
+    let blinkApplied = false
+    let blinkWipe = 0
     let last = performance.now()
     let raf = 0
     let dead = false
@@ -547,6 +552,11 @@ export default function Stage({
         if (appliedDrop > 0 && state.live) triggerDrop()
       }
 
+      if (!!state.blink !== blinkApplied) {
+        blinkApplied = !!state.blink
+        if (state.live) pushToast(blinkApplied ? 'BLINK' : 'TRAIL')
+      }
+
       const events = rig.tick()
       for (let i = 0; i < events.length; i++) {
         const ev = events[i]
@@ -556,6 +566,7 @@ export default function Stage({
           kickFlash = 1
           lastKickAt = ev.time
           kickCount += 1
+          if (blinkApplied && !reduce) blinkWipe = 1
           if (state.live && !reduce && pointer.touched) {
             spark(pointer.x, pointer.y, 14 + Math.floor(chaosNow * 18), 5 + chaosNow * 4)
             makeWave(pointer.x, pointer.y, 10, 0)
@@ -609,13 +620,18 @@ export default function Stage({
 
       const fade = reduce
         ? 0.62
-        : modeId === 'glyph'
-          ? 0.4
-          : modeId === 'flow'
-            ? 0.18
-            : modeId === 'nova'
-              ? 0.24
-              : 0.28
+        : blinkApplied && blinkWipe > 0.4
+          ? 0.94
+          : blinkApplied
+            ? 0.55
+            : modeId === 'glyph'
+              ? 0.4
+              : modeId === 'flow'
+                ? 0.18
+                : modeId === 'nova'
+                  ? 0.24
+                  : 0.28
+      blinkWipe *= keep(0.7, dt)
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.globalCompositeOperation = 'source-over'
