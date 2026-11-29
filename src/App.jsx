@@ -61,7 +61,8 @@ export default function App() {
         return
       }
       if (event.key === 'c' || event.key === 'C') {
-        setPaletteIndex((index) => (index + 1) % PALETTES.length)
+        const direction = event.shiftKey ? -1 : 1
+        setPaletteIndex((index) => (index + direction + PALETTES.length) % PALETTES.length)
         return
       }
       if (event.key === 'm' || event.key === 'M') {
@@ -173,7 +174,15 @@ export default function App() {
                 />
               </label>
               <div className="actions">
-                <button type="button" className="ghost" onClick={() => setPaletteIndex((index) => (index + 1) % PALETTES.length)}>
+                <button
+                  type="button"
+                  className="ghost"
+                  title="Click to advance · Shift-click to go back"
+                  onClick={(event) => {
+                    const direction = event.shiftKey ? -1 : 1
+                    setPaletteIndex((index) => (index + direction + PALETTES.length) % PALETTES.length)
+                  }}
+                >
                   {palette.name}
                 </button>
                 <button type="button" className="ghost" aria-pressed={muted} onClick={() => setMuted((value) => !value)}>
@@ -184,7 +193,7 @@ export default function App() {
                 </button>
               </div>
             </div>
-            <p className="keys">1–6 mode · scroll reality · C color · M mute · space drop · right-click repel · double-click black hole</p>
+            <p className="keys">1–6 mode · scroll reality · C / ⇧C color · M mute · space drop · right-click repel · double-click black hole</p>
           </footer>
         </div>
       ) : (
@@ -203,6 +212,7 @@ export default function App() {
             <li>Click to rupture</li>
             <li>Double-click to swallow</li>
             <li>Space to drop</li>
+            <li>Shift-C reverses color</li>
           </ul>
         </div>
       )}
