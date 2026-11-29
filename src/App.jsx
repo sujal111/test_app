@@ -9,6 +9,7 @@ export default function App() {
   const [chaos, setChaos] = useState(0.42)
   const [paletteIndex, setPaletteIndex] = useState(0)
   const [muted, setMuted] = useState(false)
+  const [quiet, setQuiet] = useState(false)
   const [dropSignal, setDropSignal] = useState(0)
   const [stats, setStats] = useState({
     particles: 0,
@@ -68,6 +69,10 @@ export default function App() {
         setMuted((value) => !value)
         return
       }
+      if ((event.key === 'h' || event.key === 'H') && live) {
+        setQuiet((value) => !value)
+        return
+      }
       if (event.key === 'ArrowUp') {
         event.preventDefault()
         setChaos((value) => clamp(value + 0.05, 0, 1))
@@ -89,7 +94,7 @@ export default function App() {
   }, [arm, drop, ignite, live])
 
   return (
-    <div className={live ? 'app is-live' : 'app'} data-feral={chaos >= 0.9}>
+    <div className={live ? 'app is-live' : 'app'} data-feral={chaos >= 0.9} data-quiet={live && quiet}>
       <Stage
         ref={stageRef}
         mode={mode}
@@ -110,8 +115,14 @@ export default function App() {
         <span />
       </div>
 
+      {live && quiet ? (
+        <button type="button" className="recall" onClick={() => setQuiet(false)}>
+          SHOW
+        </button>
+      ) : null}
+
       {live ? (
-        <div className="hud">
+        <div className="hud" inert={quiet}>
           <header className="top">
             <div className="brand">
               <strong>MAYHEM</strong>
@@ -179,12 +190,15 @@ export default function App() {
                 <button type="button" className="ghost" aria-pressed={muted} onClick={() => setMuted((value) => !value)}>
                   {muted ? 'SOUND OFF' : 'SOUND ON'}
                 </button>
+                <button type="button" className="ghost" onClick={() => setQuiet(true)}>
+                  HIDE
+                </button>
                 <button type="button" className="drop" onClick={drop}>
                   DROP
                 </button>
               </div>
             </div>
-            <p className="keys">1–6 mode · scroll reality · C color · M mute · space drop · right-click repel · double-click black hole</p>
+            <p className="keys">1–6 mode · scroll reality · C color · M mute · H hide · space drop · right-click repel · double-click black hole</p>
           </footer>
         </div>
       ) : (
@@ -203,6 +217,7 @@ export default function App() {
             <li>Click to rupture</li>
             <li>Double-click to swallow</li>
             <li>Space to drop</li>
+            <li>H to hide the chrome</li>
           </ul>
         </div>
       )}
